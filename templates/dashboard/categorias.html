@@ -1,0 +1,73 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Minhas Categorias{% endblock %}
+
+{% block content %}
+<div class="content-header">
+  <h1>Minhas Categorias</h1>
+  <a href="#" class="btn-primary">
+    <i class="fa-solid fa-plus"></i> Adicionar Nova Categoria
+  </a>
+</div>
+
+<div class="content-table">
+  <!-- toolbar -->
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 6px 10px;">
+    <div class="header-search-bar" style="min-width:240px;max-width:360px;">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="catSearch" placeholder="Buscar categoria...">
+    </div>
+    <div style="font-weight:700;color:var(--ink-500)">
+      Total: <span id="catCount">{{ categories|length }}</span>
+    </div>
+  </div>
+
+  <table class="data-table" id="catTable">
+    <thead>
+      <tr>
+        <th>Nome da Categoria</th>
+        <th>Nº de Receitas</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for category in categories %}
+      <tr data-text="{{ category.name|lower }} {{ category.recipe_count }}">
+        <td>
+          <span class="category-tag" style="font-size:14px">{{ category.name }}</span>
+        </td>
+        <td><strong>{{ category.recipe_count }}</strong></td>
+        <td>
+          <div class="action-buttons">
+            <a href="#" title="Editar"><i class="fa-solid fa-pencil"></i></a>
+            <a href="#" title="Excluir"><i class="fa-regular fa-trash-can"></i></a>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">Você ainda não cadastrou nenhuma categoria.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // filtro simples por texto + contador
+  (function(){
+    const q = document.getElementById('catSearch');
+    const rows = Array.from(document.querySelectorAll('#catTable tbody tr'));
+    const counter = document.getElementById('catCount');
+
+    const apply = () => {
+      const term = (q.value || '').toLowerCase().trim();
+      let visible = 0;
+      rows.forEach(tr => {
+        const match = !term || tr.dataset.text.includes(term);
+        tr.style.display = match ? '' : 'none';
+        if(match) visible++;
+      });
+      counter.textContent = visible;
+    };
+    q.addEventListener('input', apply);
+  })();
+</script>
+{% endblock %}

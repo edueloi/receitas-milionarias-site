@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Receitas — Receita Milionária</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="main-header">
+    <div class="container wrap">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt=""><span>Receita Milionária</span>
+      </a>
+      <nav class="main-nav">
+        <a href="{{ url_for('receitas_lista') }}" aria-current="page">Receitas</a>
+        <a href="{{ url_for('home_page') }}#afiliados">Afiliados</a>
+        <a href="{{ url_for('home_page') }}#preco">Preço</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+        {% else %}
+          <a class="btn btn--gold" href="http://localhost:3000/authentication/sign-in" target="_blank">Área do Afiliado</a>
+        {% endif %}
+      </nav>
+      <button id="open-drawer" class="mobile-toggle" aria-label="Abrir menu"><i class="fa-solid fa-bars"></i></button>
+    </div>
+
+    <aside id="drawer" class="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <strong>Receita Milionária</strong>
+        <button id="close-drawer" class="mobile-toggle" aria-label="Fechar menu"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="{{ url_for('receitas_lista') }}">Receitas</a>
+        <a href="{{ url_for('home_page') }}#afiliados">Afiliados</a>
+        <a href="{{ url_for('home_page') }}#preco">Preço</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+          <a href="{{ url_for('logout') }}">Sair</a>
+        {% else %}
+          <a href="http://localhost:3000/authentication/sign-in" target="_blank">Área do Afiliado</a>
+        {% endif %}
+      </nav>
+    </aside>
+    <div id="backdrop" class="backdrop" tabindex="-1"></div>
+  </header>
+
+  <section class="recipes-hero">
+    <div class="container inner">
+      <h1 class="section-title" style="text-align:left">Receitas</h1>
+      <form class="filters pro" method="GET" action="{{ url_for('receitas_lista') }}">
+        <input type="search" name="q" placeholder="Buscar por nome ou ingrediente..." value="{{ q or '' }}">
+        <select name="cat">
+          <option value="">Todas as categorias</option>
+          {% for c in categories %}
+            <option value="{{ c.id }}" {% if cat==c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+        <select name="sort">
+          <option value="">Mais relevantes</option>
+          <option value="recent" {% if sort=='recent' %}selected{% endif %}>Mais recentes</option>
+          <option value="time_asc" {% if sort=='time_asc' %}selected{% endif %}>Tempo (menor → maior)</option>
+          <option value="popular" {% if sort=='popular' %}selected{% endif %}>Populares</option>
+        </select>
+        <button class="btn btn--gold" type="submit"><i class="fa-solid fa-magnifying-glass"></i>&nbsp;Buscar</button>
+      </form>
+    </div>
+  </section>
+
+  <main class="container section" style="padding-top:30px">
+    <div class="recipes-grid">
+      {% for r in recipes %}
+        <article class="r-card reveal" onclick="location.href='{{ url_for('recipe_page', recipe_id=r.id) }}'">
+          <div class="thumb">
+            <img loading="lazy" src="{{ r.image_url }}" alt="{{ r.title }}">
+            <div class="thumb-badges">
+              {% if r.total_time %}<span class="badge time"><i class="fa-regular fa-hourglass-half"></i> {{ r.total_time }}</span>{% endif %}
+              {% if r.servings %}<span class="badge"><i class="fa-solid fa-user-group"></i> {{ r.servings }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="body">
+            <h3 class="r-name">{{ r.title }}</h3>
+            <div class="meta">
+              <span class="chip"><i class="fa-solid fa-tag"></i>&nbsp; {{ r.category_name }}</span>
+              {% if r.difficulty %}<span class="chip"><i class="fa-solid fa-signal"></i>&nbsp; {{ r.difficulty }}</span>{% endif %}
+              {% if r.time %}<span class="chip"><i class="fa-regular fa-clock"></i>&nbsp; {{ r.time }}</span>{% endif %}
+            </div>
+            <div class="card-actions">
+              <a class="btn" href="{{ url_for('recipe_page', recipe_id=r.id) }}"><i class="fa-solid fa-utensils"></i> Ver receita</a>
+              {% if session.user_id %}
+                <a class="btn btn--ghost" href="{{ url_for('recipe_page', recipe_id=r.id) }}?ref={{ session.user_id }}"><i class="fa-solid fa-link"></i> Ref</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% else %}
+        <p class="muted">Nenhuma receita encontrada.</p>
+      {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+      <nav class="pager">
+        {% set base = url_for('receitas_lista') %}
+        {% set qparams = [] %}
+        {% if q %}{% set _ = qparams.append('q=' ~ q) %}{% endif %}
+        {% if cat %}{% set _ = qparams.append('cat=' ~ cat) %}{% endif %}
+        {% if sort %}{% set _ = qparams.append('sort=' ~ sort) %}{% endif %}
+        {% set joiner = '&' if qparams else '' %}
+        <a class="pg-btn {% if page==1 %}disabled{% endif %}" href="{{ base }}?{{ '&'.join(qparams) }}{{ joiner }}page={{ page-1 }}"><i class="fa-solid fa-chevron-left"></i> Anterior</a>
+        <span class="pg-current">Página {{ page }} de {{ pages }}</span>
+        <a class="pg-btn {% if page==pages %}disabled{% endif %}" href="{{ base }}?{{ '&'.join(qparams) }}{{ joiner }}page={{ page+1 }}">Próxima <i class="fa-solid fa-chevron-right"></i></a>
+      </nav>
+    {% endif %}
+  </main>
+
+  <script src="{{ url_for('static', filename='site.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ recipe.title }} - Receita Milionária</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body id="topo">
+  <header class="main-header">
+    <div class="container">
+      <a href="{{ url_for('home_page') }}" class="logo">Receita Milionária</a>
+      <nav class="main-nav">
+        <a href="{{ url_for('home_page') }}">Início</a>
+        <a href="#">Categorias</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-nav">Sair</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="btn btn-primary btn-nav">Área do Afiliado</a>
+        {% endif %}
+      </nav>
+      <button class="mobile-menu-toggle" id="open-mobile-menu" aria-label="Abrir menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Mobile -->
+    <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+      <div class="drawer-header">
+        <span class="logo">Receita Milionária</span>
+        <button class="drawer-close" id="close-mobile-menu" aria-label="Fechar menu">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="{{ url_for('home_page') }}" class="drawer-link">Início</a>
+        <a href="#" class="drawer-link">Categorias</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}" class="drawer-link">Meu Painel</a>
+          <a href="{{ url_for('logout') }}" class="drawer-link">Sair</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="drawer-link">Área do Afiliado</a>
+        {% endif %}
+      </nav>
+    </div>
+    <div class="drawer-backdrop" id="drawer-backdrop" tabindex="-1" aria-hidden="true"></div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <article class="recipe-detail reveal">
+      <h1>{{ recipe.title }}</h1>
+
+      <div class="recipe-meta">
+        {% if recipe.servings %}<span>Serve: {{ recipe.servings }}</span>{% endif %}
+        {% if recipe.time %} <span style="margin-left:12px">Tempo: {{ recipe.time }}</span>{% endif %}
+      </div>
+
+      <img class="recipe-image-large" src="{{ recipe.image_url }}" alt="Foto de {{ recipe.title }}">
+
+      <div class="recipe-content-columns">
+        <section class="ingredients">
+          <h2>Ingredientes</h2>
+          <ul>
+            {% for ingredient in recipe.ingredients or [] %}
+              <li>
+                {% if ingredient.link %}
+                  <a href="{{ ingredient.link }}" target="_blank" rel="noopener"> {{ ingredient.item }} <small>(afiliado)</small></a>
+                {% else %} {{ ingredient.item }} {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="instructions">
+          <h2>Modo de Preparo</h2>
+          <ol>
+            {% for step in recipe.instructions or [] %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <!-- Wave + Footer -->
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,80 C240,120 480,0 720,40 C960,80 1200,120 1440,60 L1440,120 L0,120 Z"></path></svg>
+  </div>
+
+  <footer class="site-footer" aria-label="Rodapé">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="{{ url_for('home_page') }}" class="logo">Receita Milionária</a>
+          <p>Receitas exclusivas e um programa de afiliados que paga bem.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+        <nav class="footer-links">
+          <h4>Explorar</h4>
+          <a href="{{ url_for('home_page') }}">Início</a>
+          <a href="#">Categorias</a>
+          <a href="#">Sobre</a>
+        </nav>
+        <div class="footer-contact">
+          <h4>Contato</h4>
+          <ul>
+            <li><i class="fa-solid fa-envelope"></i> suporte@receitamilionaria.com</li>
+            <li><i class="fa-solid fa-location-dot"></i> Brasil</li>
+          </ul>
+        </div>
+        <div class="footer-news">
+          <h4>Novidades</h4>
+          <p class="muted">Receba dicas e lançamentos.</p>
+          <form class="news-form" onsubmit="event.preventDefault(); alert('Inscrito!');">
+            <input type="email" required placeholder="Seu e-mail">
+            <button class="btn btn-primary">Assinar</button>
+          </form>
+        </div>
+      </div>
+      <hr class="footer-sep" />
+      <div class="footer-bottom">
+        <p>© <span id="year"></span> Receita Milionária. Todos os direitos reservados.</p>
+        <a href="#topo" id="back-to-top" class="back-to-top" aria-label="Voltar ao topo"><i class="fa-solid fa-arrow-up"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='site.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ recipe.title }} - Receita Milionária</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body id="topo">
+  <header class="main-header">
+    <div class="container wrap">
+      <a class="brand" href="{{ url_for('home_page') }}"><img src="{{ url_for('static', filename='images/logo.png') }}" alt=""> <span>Receita Milionária</span></a>
+      <nav class="main-nav">
+        <a href="{{ url_for('receitas_lista') }}">Receitas</a>
+        <a href="{{ url_for('home_page') }}#afiliados">Afiliados</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+        {% else %}
+          <a class="btn btn--gold" href="{{ url_for('login_page') }}">Área do Afiliado</a>
+        {% endif %}
+      </nav>
+      <button class="mobile-toggle" id="open-drawer" aria-label="Abrir menu"><i class="fas fa-bars"></i></button>
+    </div>
+
+    <aside id="drawer" class="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <strong>Receita Milionária</strong>
+        <button id="close-drawer" class="mobile-toggle" aria-label="Fechar menu"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="{{ url_for('receitas_lista') }}">Receitas</a>
+        <a href="{{ url_for('home_page') }}#afiliados">Afiliados</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+          <a href="{{ url_for('logout') }}">Sair</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}">Área do Afiliado</a>
+        {% endif %}
+      </nav>
+    </aside>
+    <div class="backdrop" id="backdrop" tabindex="-1"></div>
+  </header>
+
+  <!-- HERO 2 COLUNAS (refinado) -->
+<section class="container r-hero r-hero--clean">
+  <figure class="r-media">
+    <img src="{{ recipe.image_url }}" alt="Foto de {{ recipe.title }}">
+  </figure>
+
+  <aside class="card r-panel r-panel--hero">
+    <h1 class="r-title r-title--hero">{{ recipe.title }}</h1>
+
+    <ul class="meta-list">
+      {% if recipe.servings %}<li><i class="fa-solid fa-user-group"></i><span>{{ recipe.servings }}</span></li>{% endif %}
+      {% if recipe.prep_time %}<li><i class="fa-solid fa-kitchen-set"></i><span>Prep: {{ recipe.prep_time }}</span></li>{% endif %}
+      {% if recipe.cook_time %}<li><i class="fa-regular fa-clock"></i><span>Coz.: {{ recipe.cook_time }}</span></li>{% endif %}
+      <li class="hl"><i class="fa-regular fa-hourglass-half"></i><span>Total: {{ recipe.total_time or recipe.time }}</span></li>
+    </ul>
+
+    <div class="cta-row">
+        <button class="btn btn--soft btn--sm" id="btn-print"><i class="fa-solid fa-print"></i> Imprimir</button>
+        <button class="btn btn--sm" id="btn-share"><i class="fa-solid fa-share-nodes"></i> Compartilhar</button>
+        {% if session.user_id %}
+            <a class="btn btn--gold btn--sm" href="{{ request.path }}?ref={{ session.user_id }}">
+            <i class="fa-solid fa-link"></i> Link com ref
+            </a>
+        {% endif %}
+    </div>
+
+    {% if recipe.keywords %}
+      <div class="tags">
+        {% for k in recipe.keywords %}<span class="badge">{{ k }}</span>{% endfor %}
+      </div>
+    {% endif %}
+  </aside>
+</section>
+
+
+  <!-- Conteúdo EMPILHADO -->
+  <main class="container section--tight stack">
+    <!-- INGREDIENTES -->
+    <section class="card" id="ingredientes">
+      <h2><i class="fa-solid fa-basket-shopping"></i> Ingredientes</h2>
+      <ul class="ing-list">
+        {% for ing in (recipe.ingredients or []) %}
+          <li>
+            <label>
+              <input type="checkbox" class="ing-check" checked>
+              {% if ing.link %}<a href="{{ ing.link }}" target="_blank" rel="noopener">{{ ing.item or ing }}</a>{% else %}{{ ing.item or ing }}{% endif %}
+            </label>
+            {% if ing.note %}<small class="muted"> — {{ ing.note }}</small>{% endif %}
+          </li>
+        {% else %}
+          <li class="muted">Lista de ingredientes em breve.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <!-- COMO FAZER -->
+    <section class="card" id="como-fazer">
+      <h2><i class="fa-solid fa-list-ol"></i> Como fazer</h2>
+      <ol class="steps">
+        {% for step in (recipe.instructions or []) %}
+          {% set txt = step.text if step.text else step %}
+          <li class="step-item">
+            <div class="step-n">{{ loop.index }}</div>
+            <div class="step-body">
+              <p>{{ txt }}</p>
+              <div class="step-tools">
+                {% if step.tip %}<span class="tip"><i class="fa-regular fa-lightbulb"></i> {{ step.tip }}</span>{% endif %}
+                {% if step.time_min %}<span class="step-timer"><i class="fa-regular fa-clock"></i> {{ step.time_min }} min</span>{% endif %}
+              </div>
+            </div>
+          </li>
+        {% else %}
+          <li class="muted">Passo a passo em breve.</li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <!-- INFORMAÇÕES / VALOR NUTRICIONAL -->
+    <section class="card" id="informacoes">
+      <h2><i class="fa-solid fa-scale-balanced"></i> Informações & Valor nutricional</h2>
+
+      {% set N = recipe.nutrition or {} %}
+      {% set kcal = N.calories or recipe.calories %}
+      {% set prot = N.protein  or recipe.protein %}
+      {% set carb = N.carbs    or recipe.carbs %}
+      {% set fat  = N.fat      or recipe.fat %}
+      {% set fiber= N.fiber %}
+      {% set sugar= N.sugar %}
+      {% set sodium=N.sodium %}
+
+      <ul class="nutri-grid">
+        {% if kcal %}<li><strong>{{ kcal }}</strong><small>kcal / porção</small></li>{% endif %}
+        {% if prot %}<li><strong>{{ prot }}</strong><small>proteína</small></li>{% endif %}
+        {% if carb %}<li><strong>{{ carb }}</strong><small>carboidratos</small></li>{% endif %}
+        {% if fat  %}<li><strong>{{ fat }}</strong><small>gorduras</small></li>{% endif %}
+        {% if fiber%}<li><strong>{{ fiber }}</strong><small>fibras</small></li>{% endif %}
+        {% if sugar%}<li><strong>{{ sugar }}</strong><small>açúcares</small></li>{% endif %}
+        {% if sodium%}<li><strong>{{ sodium }}</strong><small>sódio</small></li>{% endif %}
+      </ul>
+
+      {% if not (kcal or prot or carb or fat or fiber or sugar or sodium) %}
+        <p class="muted">Valor nutricional ainda não informado.</p>
+      {% endif %}
+    </section>
+
+    <div class="back-links">
+      <a class="btn btn--gold" href="{{ url_for('receitas_lista') }}"><i class="fa-solid fa-arrow-left"></i> Voltar às receitas</a>
+    </div>
+  </main>
+
+  <!-- SEO JSON-LD -->
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org","@type":"Recipe",
+    "name":"{{ recipe.title|e }}",
+    "image":["{{ recipe.image_url|e }}"],
+    "recipeYield":"{{ recipe.servings or 2 }} porções",
+    "recipeIngredient":[{% for ing in (recipe.ingredients or []) %}"{{ (ing.item if ing.item else ing)|e }}"{% if not loop.last %},{% endif %}{% endfor %}],
+    "recipeInstructions":[{% for step in (recipe.instructions or []) %}{"@type":"HowToStep","text":"{{ (step.text if step.text else step)|e }}"}{% if not loop.last %},{% endif %}{% endfor %}]
+  }
+  </script>
+
+  <script src="{{ url_for('static', filename='site.js') }}"></script>
+  <script>
+    // imprimir e compartilhar (básico)
+    document.getElementById('btn-print')?.addEventListener('click',()=>window.print());
+    document.getElementById('btn-share')?.addEventListener('click',async()=>{
+      try{
+        await navigator.share?.({title:document.title, url:location.href});
+      }catch(e){}
+    });
+  </script>
+</body>
+</html>

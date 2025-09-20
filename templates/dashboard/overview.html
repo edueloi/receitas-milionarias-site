@@ -1,0 +1,239 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Visão Geral{% endblock %}
+
+{% block content %}
+<style>
+  /* ——— KPIs ——— */
+  .kpis-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--neutral-300);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm)}
+  .kpi .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .kpi .h p{margin:0;font:800 .95rem var(--font-ui);color:var(--green-900)}
+  .kpi .v{font:900 1.6rem var(--font-ui);color:var(--green-900);line-height:1}
+  .kpi small{color:var(--ink-500);font-weight:600}
+  .trend{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+  .trend.up{color:#0f5132}.trend.down{color:#842029}
+
+  /* ——— mini barra de progresso ——— */
+  .goal{height:10px;background:var(--neutral-300);border-radius:999px;overflow:hidden}
+  .goal > span{display:block;height:100%;background:linear-gradient(90deg,#C9A635,#b7962a);width:0}
+
+  /* ——— mini tabela ——— */
+  .mini-table{width:100%;border-collapse:separate;border-spacing:0}
+  .mini-table thead th{background:var(--neutral-200);padding:10px;text-align:left;font:800 .9rem var(--font-ui)}
+  .mini-table tbody td{padding:10px;border-top:1px solid var(--neutral-300)}
+  .ok{color:#0f5132;font-weight:700}
+  .ko{color:#842029;font-weight:700}
+
+  @media (max-width:1100px){.kpis-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:680px){.kpis-grid{grid-template-columns:1fr}}
+</style>
+
+{# ——— helpers locais ——— #}
+{% set available = totals.available_balance if totals.available_balance is defined else 0 %}
+{% set total_earn = totals.total_earnings if totals.total_earnings is defined else 0 %}
+{% set total_withdraw = (total_earn - available) if total_earn >= available else 0 %}
+{% set avg_per_recipe = (total_earn / (total_recipes if total_recipes else 1)) %}
+{% set payout_min = 50 %}
+{% set payout_pct = ( (available / payout_min) * 100 ) | round(0, 'floor') %}
+{% set payout_pct = 100 if payout_pct>100 else payout_pct %}
+{% set total_views = 0 %}
+{% for r in top_recipes %}{% set total_views = total_views + r.views %}{% endfor %}
+
+<div class="content-header">
+  <h1>Visão Geral</h1>
+  <a href="#" class="btn-primary"><i class="fa-solid fa-plus"></i> Adicionar Nova Receita</a>
+</div>
+
+<!-- KPIs ampliados (2 linhas x 4 colunas) -->
+<div class="kpis-grid">
+  <div class="kpi">
+    <div class="h"><p>Total de Receitas</p><i class="fa-solid fa-utensils card-icon"></i></div>
+    <div class="v">{{ total_recipes }}</div>
+    <small>Receitas publicadas</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Ganhos ({{ current_month_label }})</p><i class="fa-solid fa-sack-dollar card-icon"></i></div>
+    <div class="v">R$ {{ '%.2f'|format(earnings_month) }}</div>
+    <small>Créditos acumulados no mês</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Saldo Disponível</p><i class="fa-solid fa-wallet card-icon"></i></div>
+    <div class="v">R$ {{ '%.2f'|format(available) }}</div>
+    <div class="goal" style="margin-top:6px"><span style="width: {{ payout_pct }}%"></span></div>
+    <small>Rumo ao saque (meta R$ {{ '%.0f'|format(payout_min) }})</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Visualizações (Top 3)</p><i class="fa-solid fa-chart-line card-icon"></i></div>
+    <div class="v">{{ total_views }}</div>
+    <small>soma das 3 melhores receitas</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Comissão Média / Receita</p><i class="fa-solid fa-brazilian-real-sign card-icon"></i></div>
+    <div class="v">R$ {{ '%.2f'|format(avg_per_recipe) }}</div>
+    <small>baseado no histórico</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Histórico de Comissões</p><i class="fa-regular fa-clock card-icon"></i></div>
+    <div class="v">R$ {{ '%.2f'|format(total_earn) }}</div>
+    <small>total desde o início</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Taxa de Saques</p><i class="fa-solid fa-money-bill-transfer card-icon"></i></div>
+    {% set w_rate = ( (total_withdraw / (total_earn if total_earn else 1)) * 100 ) | round(1) %}
+    <div class="v">{{ w_rate }}%</div>
+    <small>saques / comissões</small>
+  </div>
+
+  <div class="kpi">
+    <div class="h"><p>Próximo Saque</p><i class="fa-regular fa-calendar card-icon"></i></div>
+    {% set days = 5 %}
+    <div class="v">{{ days }} dia{{ '' if days==1 else 's' }}</div>
+    <small>janela estimada</small>
+  </div>
+</div>
+
+<div class="dashboard-grid-detailed">
+  <div class="panel-main">
+    <!-- Top desempenho -->
+    <div class="performance-panel">
+      <h3>Receitas com Melhor Desempenho</h3>
+      <ul class="performance-list">
+        {% for recipe in top_recipes %}
+        <li class="performance-item">
+          <div class="recipe-info">
+            <img src="{{ recipe.image_url }}" class="recipe-thumbnail" alt="{{ recipe.title }}">
+            <span>{{ recipe.title }}</span>
+          </div>
+          <div class="performance-stats" style="text-align:right">
+            <span style="display:block;font-size:1rem;">R$ {{ '%.2f'|format(recipe.earnings) }}</span>
+            <small>{{ recipe.views }} visualizações</small>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Mini extrato -->
+    <div class="content-table">
+      <h3>Últimas Transações</h3>
+      <table class="mini-table">
+        <thead>
+          <tr>
+            <th style="width:110px">Data</th>
+            <th>Descrição</th>
+            <th style="width:140px">Tipo</th>
+            <th style="width:160px">Valor (R$)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in recent_earnings %}
+          <tr>
+            <td>{{ e.date }}</td>
+            <td>
+              {% if e.type == 'commission' %}Comissão: <strong>{{ e.recipe_title }}</strong>
+              {% else %}Saque Manual{% endif %}
+            </td>
+            <td>
+              {% if e.type == 'commission' %}
+                <span class="category-tag badge--success">Comissão</span>
+              {% else %}
+                <span class="category-tag badge--danger">Saque</span>
+              {% endif %}
+            </td>
+            <td class="{{ 'ok' if e.type=='commission' else 'ko' }}">
+              {{ '+ ' if e.type=='commission' else '- ' }}{{ '%.2f'|format(e.amount) }}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4">Sem movimentações recentes.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel-side">
+    <div class="quick-actions-panel">
+      <h3>Ações Rápidas</h3>
+      <a href="#" class="action-button"><i class="fa-solid fa-link"></i> Gerar Link de Afiliado</a>
+      <a href="#" class="action-button"><i class="fa-solid fa-bullhorn"></i> Criar Campanha</a>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Ganhos Mensais</h3>
+      <canvas id="earningsChart"></canvas>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Receitas por Categoria</h3>
+      <canvas id="catChart"></canvas>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Visualizações por Receita (Top 3)</h3>
+      <canvas id="viewsChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Linha: Ganhos mensais
+    const ctx1 = document.getElementById('earningsChart').getContext('2d');
+    const chartLabels = {{ chart_labels | safe }};
+    const chartData   = {{ chart_data | safe }};
+    new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: chartLabels,
+        datasets: [{
+          label: 'Ganhos Mensais',
+          data: chartData,
+          backgroundColor: 'rgba(201,166,53,0.20)',
+          borderColor: 'rgba(201,166,53,1)',
+          borderWidth: 2,
+          pointBackgroundColor: 'rgba(201,166,53,1)',
+          pointRadius: 4,
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: true,
+        plugins: { legend: { display:false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: v => 'R$ ' + Number(v).toFixed(2) } }
+        }
+      }
+    });
+
+    // Doughnut: distribuição por categoria
+    const ctx2 = document.getElementById('catChart').getContext('2d');
+    const catLabels = {{ categories_labels | default([]) | safe }};
+    const catData   = {{ categories_values | default([]) | safe }};
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: { labels: catLabels, datasets: [{ data: catData }] },
+      options: { responsive:true, plugins:{ legend:{ position:'bottom' } } }
+    });
+
+    // Barras: visualizações por receita (top_recipes)
+    const ctx3 = document.getElementById('viewsChart').getContext('2d');
+    const vLabels = [{% for r in top_recipes %}'{{ r.title }}'{% if not loop.last %},{% endif %}{% endfor %}];
+    const vData   = [{% for r in top_recipes %}{{ r.views }}{% if not loop.last %},{% endif %}{% endfor %}];
+    new Chart(ctx3, {
+      type: 'bar',
+      data: { labels: vLabels, datasets: [{ data: vData, label:'Visualizações' }] },
+      options: {
+        responsive:true, plugins:{ legend:{ display:false } },
+        scales:{ y:{ beginAtZero:true } }
+      }
+    });
+  });
+</script>
+{% endblock %}

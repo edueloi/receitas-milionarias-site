@@ -1,0 +1,214 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}Meus Ganhos{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ——— estilos específicos desta página ——— */
+  .earnings-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px;
+  }
+  .kpi-card{
+    background:#fff; border:1px solid var(--neutral-300); border-radius:16px;
+    padding:16px; box-shadow:var(--shadow-sm); display:flex; flex-direction:column; gap:8px;
+  }
+  .kpi-head{display:flex; align-items:center; justify-content:space-between}
+  .kpi-head p{margin:0; font:800 .98rem var(--font-ui); color:var(--green-900)}
+  .kpi-figure{font:900 1.9rem var(--font-ui); color:var(--green-900); line-height:1}
+  .kpi-sub{color:var(--ink-500); font-weight:600}
+  .kpi-actions{margin-top:auto; display:flex; gap:8px; flex-wrap:wrap}
+  .pillbar{display:flex; gap:8px; flex-wrap:wrap}
+  .pill{
+    padding:7px 12px; border-radius:999px; border:1px solid var(--neutral-300);
+    background:#fff; font:800 .9rem var(--font-ui); cursor:pointer;
+  }
+  .pill.active{background:#fff7e0; border-color:#f6e1a6; color:#6c5207}
+  .tools{display:flex; gap:8px; flex-wrap:wrap}
+  .tools input[type="date"], .tools input[type="search"]{
+    height:38px; border:1px solid var(--neutral-300); border-radius:10px; padding:0 10px; background:#fff;
+    font-weight:600;
+  }
+  .tools .btn{height:38px; padding:0 12px}
+  .amount-pos{font-weight:700; color:#0f5132}
+  .amount-neg{font-weight:700; color:#842029}
+  @media (max-width:1000px){ .earnings-grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:680px){ .earnings-grid{grid-template-columns:1fr} }
+</style>
+
+<div class="content-header">
+  <h1>Meus Ganhos</h1>
+  <a href="{{ url_for('request_withdraw') if false else '#' }}" class="btn-primary">
+    <i class="fa-solid fa-hand-holding-dollar"></i> Solicitar Saque
+  </a>
+</div>
+
+{# ——— Agregados rápidos (usa suas variáveis 'totals' e afins) ——— #}
+<div class="earnings-grid">
+  <section class="kpi-card">
+    <div class="kpi-head">
+      <p>Ganhos Totais (Histórico)</p>
+      <i class="fa-solid fa-sack-dollar card-icon"></i>
+    </div>
+    <div class="kpi-figure">R$ {{ '%.2f'|format(totals.total_earnings) }}</div>
+    <div class="kpi-sub">Soma de todas as comissões.</div>
+  </section>
+
+  <section class="kpi-card">
+    <div class="kpi-head">
+      <p>Saldo Disponível</p>
+      <i class="fa-solid fa-wallet card-icon"></i>
+    </div>
+    <div class="kpi-figure">R$ {{ '%.2f'|format(totals.available_balance) }}</div>
+    <div class="kpi-actions">
+      <a class="btn btn--gold" href="{{ url_for('request_withdraw') if false else '#' }}">
+        <i class="fa-solid fa-hand-holding-dollar"></i> Solicitar Saque
+      </a>
+    </div>
+  </section>
+
+  <section class="kpi-card">
+    <div class="kpi-head">
+      <p>Próximo Saque</p>
+      <i class="fa-regular fa-calendar card-icon"></i>
+    </div>
+    <div class="kpi-figure">
+      {% set days = totals.next_payout_in_days if totals.next_payout_in_days is defined else 5 %}
+      {{ days }} dia{{ '' if days==1 else 's' }}
+    </div>
+    <div class="kpi-sub">Estimativa para a próxima janela.</div>
+  </section>
+</div>
+
+{# ——— filtros / busca / export ——— #}
+<div class="content-table" style="margin-bottom:16px;">
+  <div style="display:flex; gap:12px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+    <div class="pillbar" id="typePills">
+      <button class="pill active" data-type="all"><i class="fa-solid fa-list"></i> Todas</button>
+      <button class="pill" data-type="commission"><i class="fa-solid fa-badge-dollar"></i> Comissão</button>
+      <button class="pill" data-type="withdraw"><i class="fa-solid fa-money-bill-transfer"></i> Saque</button>
+    </div>
+
+    <div class="tools">
+      <input type="date" id="fromDate" aria-label="De">
+      <input type="date" id="toDate" aria-label="Até">
+      <input type="search" id="searchBox" placeholder="Buscar no extrato…">
+      <button class="btn btn--soft" id="clearFilters"><i class="fa-solid fa-xmark"></i> Limpar</button>
+      <button class="btn btn--gold" id="exportCsv"><i class="fa-solid fa-file-arrow-down"></i> Exportar CSV</button>
+    </div>
+  </div>
+</div>
+
+{# ——— tabela ——— #}
+<div class="content-table">
+  <h3>Extrato de Ganhos</h3>
+  <table class="data-table" id="earningsTable">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Descrição</th>
+        <th>Tipo</th>
+        <th>Valor (R$)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in earnings %}
+      <tr data-type="{{ 'commission' if e.type == 'commission' else 'withdraw' }}" data-date="{{ e.date }}" data-text=" {{ e.recipe_title }} {{ e.type }} {{ 'comissao' if e.type=='commission' else 'saque' }} ">
+        <td>{{ e.date }}</td>
+        <td>
+          {% if e.type == 'commission' %}
+            Comissão pela receita: <strong>{{ e.recipe_title }}</strong>
+          {% else %}
+            Saque Manual
+          {% endif %}
+        </td>
+        <td>
+          {% if e.type == 'commission' %}
+            <span class="category-tag badge--success">Comissão</span>
+          {% else %}
+            <span class="category-tag badge--danger">Saque</span>
+          {% endif %}
+        </td>
+        <td class="{{ 'amount-pos' if e.type=='commission' else 'amount-neg' }}">
+          {{ '+ ' if e.type=='commission' else '- ' }}{{ '%.2f'|format(e.amount) }}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">Nenhuma transação encontrada no seu extrato.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  // ——— filtro por tipo, data e busca, + export CSV ———
+  (function(){
+    const pills = document.querySelectorAll('#typePills .pill');
+    const rows  = Array.from(document.querySelectorAll('#earningsTable tbody tr'));
+    const fromI = document.getElementById('fromDate');
+    const toI   = document.getElementById('toDate');
+    const qI    = document.getElementById('searchBox');
+    const clear = document.getElementById('clearFilters');
+    const csvBtn= document.getElementById('exportCsv');
+    let type = 'all';
+
+    const match = (row) => {
+      const rType = row.dataset.type;
+      const rDate = row.dataset.date;
+      const rText = row.dataset.text.toLowerCase();
+
+      // tipo
+      if(type !== 'all' && rType !== type) return false;
+
+      // data
+      if(fromI.value && rDate < fromI.value) return false;
+      if(toI.value   && rDate > toI.value)   return false;
+
+      // busca
+      const q = (qI.value || '').trim().toLowerCase();
+      if(q && !rText.includes(q)) return false;
+
+      return true;
+    };
+
+    const apply = () => {
+      rows.forEach(tr => tr.style.display = match(tr) ? '' : 'none');
+    };
+
+    pills.forEach(p => p.addEventListener('click', () => {
+      pills.forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      type = p.dataset.type;
+      apply();
+    }));
+    [fromI, toI, qI].forEach(el => el.addEventListener('input', apply));
+    clear.addEventListener('click', () => {
+      type = 'all';
+      pills.forEach(x => x.classList.toggle('active', x.dataset.type==='all'));
+      fromI.value = toI.value = qI.value = '';
+      apply();
+    });
+
+    // Exporta o que está visível
+    csvBtn.addEventListener('click', () => {
+      const visible = rows.filter(tr => tr.style.display !== 'none');
+      const lines = [['Data','Descrição','Tipo','Valor (R$)']];
+      visible.forEach(tr => {
+        const tds = tr.querySelectorAll('td');
+        lines.push([
+          tds[0].innerText.trim(),
+          tds[1].innerText.trim(),
+          tds[2].innerText.trim(),
+          tds[3].innerText.replace(/\s+/g,' ').trim()
+        ]);
+      });
+      const csv = lines.map(l => l.map(x => `"${x.replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'extrato-ganhos.csv';
+      a.click();
+    });
+  })();
+</script>
+
+{% endblock %}

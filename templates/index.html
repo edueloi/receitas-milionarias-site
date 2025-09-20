@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Receita Milionária — Kit de Receitas Premium</title>
+
+  <meta name="description" content="Acesso vitalício ao Kit de Receitas Premium por apenas R$ 29,90. +100 receitas, vídeo-aulas, planilhas e bônus." />
+  <meta property="og:title" content="Receita Milionária — Desvende o Sabor de Receitas Inesquecíveis" />
+  <meta property="og:description" content="O kit mais completo: e-books, aulas, comunidade e bônus. Compre por R$ 29,90." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="{{ url_for('static', filename='images/logo.png') }}" />
+  <meta property="og:url" content="{{ request.url }}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@500;600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body id="topo">
+
+  <!-- Header -->
+  <header class="main-header">
+    <div class="container wrap">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Receita Milionária">
+        <span>Receita Milionária</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Principal">
+        <a href="{{ url_for('receitas_lista') }}">Receitas</a>
+        <a href="#kit">O Kit</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#afiliados">Afiliados</a>
+        <a href="#preco">Preço</a>
+        <a href="#faq">Dúvidas</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+        {% else %}
+          <a href="http://localhost:3000/authentication/sign-in" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-nav">Área do Afiliado</a>
+        {% endif %}
+        <a class="btn btn--gold" href="#preco"><i class="fa-solid fa-cart-shopping"></i> R$ 29,90</a>
+      </nav>
+
+      <button id="open-drawer" class="mobile-toggle" aria-label="Abrir menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Mobile -->
+    <aside id="drawer" class="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <strong>Receita Milionária</strong>
+        <button id="close-drawer" class="mobile-toggle" aria-label="Fechar menu"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <nav class="drawer-nav">
+        <a href="{{ url_for('receitas_lista') }}">Receitas</a>
+        <a href="#kit">O Kit</a>
+        <a href="#como-funciona">Como Funciona</a>
+        <a href="#afiliados">Afiliados</a>
+        <a href="#preco">Preço</a>
+        <a href="#faq">Dúvidas</a>
+        {% if session.user_id %}
+          <a href="{{ url_for('dashboard_overview') }}">Meu Painel</a>
+          <a href="{{ url_for('logout') }}">Sair</a>
+        {% else %}
+          <a href="http://localhost:3000/authentication/sign-in" target="_blank">Área do Afiliado</a>
+        {% endif %}
+        <a class="btn btn--gold" href="#preco">Comprar por R$ 29,90</a>
+      </nav>
+    </aside>
+    <div id="backdrop" class="backdrop" tabindex="-1"></div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container inner">
+      <div class="reveal">
+        <div class="badge">Acesso vitalício</div>
+        <h1>Desvende o sabor de <br/>receitas inesquecíveis</h1>
+        <p>Kit Premium com <strong>+100 receitas</strong>, <strong>vídeo-aulas</strong>, planilhas e <strong>bônus exclusivos</strong> para cozinhar como um chef, economizando tempo e dinheiro.</p>
+        <div class="cta">
+          <a href="#preco" class="btn btn--gold"><i class="fa-solid fa-bolt"></i> Garantir por R$ 29,90</a>
+          <a href="#kit" class="btn btn--ghost">Ver o que vem no kit</a>
+        </div>
+        <div class="price-chip"><i class="fa-solid fa-shield-halved"></i> Garantia incondicional de 7 dias</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust bar -->
+  <section class="trustbar" aria-label="Sinais de confiança">
+    <div class="container grid">
+      <div class="trust-item"><i class="fa-solid fa-shield-halved"></i> Compra 100% segura</div>
+      <div class="trust-item"><i class="fa-solid fa-bolt"></i> Acesso imediato</div>
+      <div class="trust-item"><i class="fa-solid fa-infinity"></i> Pagamento único</div>
+      <div class="trust-item"><i class="fa-solid fa-hand-holding-dollar"></i> Comissão recorrente <strong>R$ 9,90/mês</strong></div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="section stats">
+    <div class="container">
+      <header class="section-header">
+        <h2 class="section-title">Resultados do nosso programa</h2>
+        <p class="section-sub">Números públicos do ecossistema de afiliados e alunos.</p>
+      </header>
+      <div class="stats-grid">
+        <div class="stat reveal"><i class="fa-solid fa-users"></i><span class="num counter" data-target="{{ stats.total_affiliates }}" data-decimals="0"></span><div class="lbl">Afiliados ativos</div></div>
+        <div class="stat reveal"><i class="fa-solid fa-coins"></i><span class="num counter" data-target="{{ stats.total_commissions }}" data-decimals="2" data-prefix="R$ "></span><div class="lbl">Comissões pagas</div></div>
+        <div class="stat reveal"><i class="fa-solid fa-hand-holding-dollar"></i><span class="num counter" data-target="{{ stats.avg_commission }}" data-decimals="2" data-prefix="R$ "></span><div class="lbl">Ticket médio de comissão</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- O KIT -->
+  <section id="kit" class="section">
+    <div class="container">
+      <header class="section-header">
+        <h2 class="section-title">O que você recebe ao entrar</h2>
+        <p class="section-sub">Tudo que você precisa para cozinhar bem e evoluir rápido.</p>
+      </header>
+      <div class="kit-grid">
+        <article class="card reveal"><i class="fa-solid fa-book-open"></i><h3>E-book com +100 receitas</h3><p>Receitas testadas, com rendimento, tempo e variações.</p></article>
+        <article class="card reveal"><i class="fa-solid fa-video"></i><h3>Vídeo-aulas técnicas</h3><p>Cortes, cocções, mise en place e truques de chef.</p></article>
+        <article class="card reveal"><i class="fa-solid fa-file-invoice-dollar"></i><h3>Planilhas de custo</h3><p>Precifique, planeje compras e evite desperdícios.</p></article>
+        <article class="card reveal"><i class="fa-solid fa-camera-retro"></i><h3>Bônus • Fotografia</h3><p>Composição e luz para fotos atraentes.</p></article>
+        <article class="card reveal"><i class="fa-solid fa-wine-glass"></i><h3>Bônus • Harmonização</h3><p>Combinações simples e certeiras.</p></article>
+        <article class="card reveal"><i class="fa-solid fa-users"></i><h3>Comunidade & suporte</h3><p>Dicas quinzenais e atualizações do material.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Como Funciona -->
+  <section id="como-funciona" class="section">
+    <div class="container">
+      <header class="section-header">
+        <h2 class="section-title">Como funciona</h2>
+        <p class="section-sub">Três passos simples para começar hoje.</p>
+      </header>
+      <div class="steps">
+        <div class="step reveal"><div class="n">1</div><h3>Compre com 1 clique</h3><p>Pagamento único e acesso imediato.</p></div>
+        <div class="step reveal"><div class="n">2</div><h3>Acesse sua área</h3><p>Baixe o e-book, assista às aulas e use as planilhas.</p></div>
+        <div class="step reveal"><div class="n">3</div><h3>Cozinhe melhor</h3><p>Domine técnicas e surpreenda nos pratos.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Afiliados -->
+  <section id="afiliados" class="section affiliates">
+    <div class="container">
+      <header class="section-header">
+        <h2 class="section-title">Programa de Afiliados</h2>
+        <p class="section-sub">Indique o Plano de <strong>R$ 29,90</strong> e receba <strong>R$ 9,90/mês</strong> por cada assinatura ativa que você trouxe. Receita recorrente enquanto o aluno permanecer.</p>
+      </header>
+
+      <div class="aff-grid">
+        <div class="aff-card reveal">
+          <h3>Como você ganha</h3>
+          <ul class="list-check">
+            <li><i class="fa-solid fa-check"></i> <strong>Link exclusivo</strong> para compartilhar receitas e o kit.</li>
+            <li><i class="fa-solid fa-check"></i> <strong>R$ 9,90/mês</strong> por assinatura indicada do plano <strong>R$ 29,90</strong>.</li>
+            <li><i class="fa-solid fa-check"></i> <strong>Pagamento recorrente</strong> enquanto a assinatura estiver ativa.</li>
+            <li><i class="fa-solid fa-check"></i> Painel com cliques, conversões e saldo para saque.</li>
+          </ul>
+          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+            {% if session.user_id %}
+              <a href="{{ url_for('dashboard_overview') }}" class="btn"><i class="fa-solid fa-gauge"></i> Ir para o Painel</a>
+            {% else %}
+              <a href="http://localhost:3000/authentication/sign-in" target="_blank" class="btn btn--gold"><i class="fa-solid fa-link"></i> Quero ser afiliado</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="aff-card reveal" id="affiliate-calc" data-plan-price="{{ affiliate.plan_price }}" data-commission="{{ affiliate.recurring_commission }}">
+          <h3>Calculadora de ganhos</h3>
+          <p class="muted">Simule seu ganho mensal recorrente com base no número de assinaturas ativas indicadas.</p>
+          <div class="calc-box" style="margin-top:8px">
+            <div class="calc-row">
+              <label for="aff-qtd" style="min-width:140px;font-weight:700">Assinaturas ativas</label>
+              <input id="aff-qtd" type="number" min="0" max="10000" value="30" />
+            </div>
+            <input id="aff-range" type="range" min="0" max="1000" value="30" />
+            <div class="calc-output">
+              <div class="kpi"><div class="lbl muted">Por indicado</div><div id="aff-peruser" class="v">R$ 9,90/mês</div></div>
+              <div class="kpi"><div class="lbl muted">Ganhos mensais</div><div id="aff-month" class="v">R$ 297,00</div></div>
+              <div class="kpi"><div class="lbl muted">Ganhos anuais</div><div id="aff-year" class="v">R$ 3.564,00</div></div>
+              <div class="kpi"><div class="lbl muted">Preço do plano</div><div class="v">R$ {{ '%.2f' % affiliate.plan_price }}</div></div>
+            </div>
+            <small class="muted">*Valores estimados. Recebimento enquanto a assinatura permanecer ativa.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Oferta -->
+  <section id="preco" class="section">
+    <div class="container offer">
+      <div class="offer-visual reveal">
+        <img src="https://images.unsplash.com/photo-1542010589027-898c6b023275?q=80&w=1800" alt="Visual do Kit de Receitas">
+      </div>
+      <div class="price-card reveal">
+        <h3>Kit Completo Receita Milionária</h3>
+        <p class="muted">Oferta por tempo limitado</p>
+        <p class="price-big"><small>De <del>R$ 99,90</del> por</small><br>R$ 29,90</p>
+        <ul class="price-list">
+          <li><i class="fa-solid fa-check"></i> Acesso vitalício a todas as atualizações</li>
+          <li><i class="fa-solid fa-check"></i> +100 receitas exclusivas</li>
+          <li><i class="fa-solid fa-check"></i> Vídeo-aulas passo a passo</li>
+          <li><i class="fa-solid fa-check"></i> Planilhas de custo e precificação</li>
+          <li><i class="fa-solid fa-check"></i> Comunidade e suporte</li>
+          <li><i class="fa-solid fa-check"></i> 2 bônus especiais</li>
+        </ul>
+        <a href="#" class="btn btn--gold btn--full"><i class="fa-solid fa-cart-shopping"></i> Garantir meu acesso por R$ 29,90</a>
+        <div class="guarantee"><i class="fa-solid fa-award"></i><p><strong>Garantia incondicional de 7 dias.</strong> Não gostou? Devolvemos 100% do valor.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Depoimento -->
+  <section class="section">
+    <div class="container testi">
+      <div class="testi-card reveal">
+        <img class="avatar" loading="lazy" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400" alt="Foto de aluna">
+        <p class="muted" style="font-size:1.1rem">“As receitas são fáceis e deliciosas. As aulas mudaram meu jeito de cozinhar e as planilhas me fizeram economizar. Valeu cada centavo!”</p>
+        <strong>Ana Paula • <span class="badge" style="background:#ffffff15;border-color:#ffffff30;color:#fff">Aluna verificada</span></strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="container">
+      <header class="section-header"><h2 class="section-title">Dúvidas frequentes</h2></header>
+      <div class="faq accordion">
+        <div class="acc-item"><button class="acc-q">O acesso é vitalício? <i class="fa-solid fa-chevron-down"></i></button><div class="acc-a"><p>Sim! Pagamento único e acesso para sempre, com futuras atualizações.</p></div></div>
+        <div class="acc-item"><button class="acc-q">Como recebo o acesso? <i class="fa-solid fa-chevron-down"></i></button><div class="acc-a"><p>Após o pagamento, enviamos um e-mail com o link da área do aluno. É imediato.</p></div></div>
+        <div class="acc-item"><button class="acc-q">Preciso de utensílios caros? <i class="fa-solid fa-chevron-down"></i></button><div class="acc-a"><p>Não. Usamos utensílios básicos e ingredientes acessíveis.</p></div></div>
+        <div class="acc-item"><button class="acc-q">Posso ganhar como afiliado? <i class="fa-solid fa-chevron-down"></i></button><div class="acc-a"><p>Sim! Você recebe <strong>R$ 9,90/mês</strong> por cada assinatura ativa que indicou do plano <strong>R$ 29,90</strong>.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Final -->
+  <div class="container section">
+    <div class="cta-final reveal">
+      <h2>Pronto para transformar sua cozinha?</h2>
+      <p class="muted">Garanta seu acesso por <strong>R$ 29,90</strong> e, se quiser, monetize com o programa de afiliados.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+        <a href="#preco" class="btn btn--gold"><i class="fa-solid fa-cart-shopping"></i> Comprar agora</a>
+        <a href="{{ url_for('receitas_lista') }}" class="btn btn--ghost"><i class="fa-solid fa-utensils"></i> Ver receitas</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave + Footer -->
+  <div class="footer-wave" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,80 C240,120 480,0 720,40 C960,80 1200,120 1440,60 L1440,120 L0,120 Z"></path></svg>
+  </div>
+
+  <footer class="site-footer" aria-label="Rodapé">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="{{ url_for('home_page') }}"><img src="{{ url_for('static', filename='images/logo.png') }}" alt=""> <span>Receita Milionária</span></a>
+          <p class="muted" style="margin-top:8px">Receitas exclusivas e um programa de afiliados que paga bem.</p>
+          <div style="display:flex;gap:10px;margin-top:10px">
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+        <nav>
+          <h4 class="badge" style="background:#ffffff20;border-color:#ffffff30;color:#fff">Explorar</h4>
+          <ul style="list-style:none;margin-top:10px">
+            <li><a href="{{ url_for('receitas_lista') }}">Receitas</a></li>
+            <li><a href="#kit">O Kit</a></li>
+            <li><a href="#afiliados">Afiliados</a></li>
+            <li><a href="#faq">Dúvidas</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h4 class="badge" style="background:#ffffff20;border-color:#ffffff30;color:#fff">Suporte</h4>
+          <ul style="list-style:none;margin-top:10px">
+            <li><a href="#">Termos de Uso</a></li>
+            <li><a href="#">Política de Privacidade</a></li>
+            <li><a href="mailto:suporte@receitamilionaria.com">Fale Conosco</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="badge" style="background:#ffffff20;border-color:#ffffff30;color:#fff">Afiliados</h4>
+          <p>Tem audiência? <a href="http://localhost:3000/authentication/sign-in" target="_blank"><strong>Seja afiliado!</strong></a></p>
+        </div>
+      </div>
+
+      <hr class="footer-sep" />
+      <div class="footer-bottom">
+        <p>© <span id="year"></span> Receita Milionária. Todos os direitos reservados.</p>
+        <a href="#topo" id="back-to-top" class="back-to-top" aria-label="Voltar ao topo"><i class="fa-solid fa-arrow-up"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky CTA (mobile) -->
+  <div id="sticky-cta" class="sticky-cta" aria-hidden="true">
+    <div class="wrap">
+      <div class="txt"><i class="fa-solid fa-bolt"></i> Oferta: Acesso vitalício por <strong>R$ 29,90</strong></div>
+      <a href="#preco" class="btn btn--gold" style="margin-left:auto"><i class="fa-solid fa-cart-shopping"></i> Comprar</a>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='site.js') }}"></script>
+</body>
+</html>

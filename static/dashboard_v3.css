@@ -1,0 +1,62 @@
+/* =============================================================
+/* ——— Painéis ——— */
+.panel-main, .panel-side{display:grid; gap:16px}
+.performance-panel, .quick-actions-panel, .chart-panel, .content-table{
+background:var(--neutral-100); border:var(--db-border);
+border-radius:var(--db-radius); padding:16px; box-shadow:var(--shadow-sm)
+}
+.performance-panel h3, .quick-actions-panel h3, .chart-panel h3, .content-table h3{
+margin:0 0 10px; font:900 1rem var(--font-ui); color:var(--green-900)
+}
+
+
+/* ——— Lista de desempenho ——— */
+.performance-list{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+.performance-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px dashed var(--neutral-300);border-radius:12px}
+.recipe-info{display:flex;align-items:center;gap:10px}
+.recipe-thumbnail{width:56px;height:56px;object-fit:cover;border-radius:12px;border:1px solid var(--neutral-300)}
+.performance-stats small{font-weight:700;color:var(--ink-500)}
+
+
+/* ——— Tabela v3 ——— */
+.data-table{width:100%; border-collapse:separate; border-spacing:0}
+.data-table thead th{
+position:sticky; top:0; z-index:1;
+background:var(--neutral-200); color:var(--ink-700);
+font:900 .9rem var(--font-ui); text-align:left; padding:12px; border-bottom:1px solid var(--neutral-300)
+}
+.data-table tbody td{padding:12px; border-top:1px solid var(--neutral-300); vertical-align:middle}
+.data-table tbody tr:hover{background:rgba(0,0,0,.02)}
+.content-table{overflow:auto}
+
+
+/* ——— Badges / Tags ——— */
+.category-tag{
+display:inline-flex; align-items:center; gap:6px; padding:6px 12px;
+border-radius:999px; background:#eef7f1; color:#0b5c38; font:900 .82rem var(--font-ui);
+}
+.badge--success{background:#e7faf0;color:#175b36;border:1px solid #b9e7ce}
+.badge--danger{background:#fdecea;color:#842029;border:1px solid #f5c2c7}
+
+
+/* ——— Chart ——— */
+.chart-panel canvas{width:100%!important;height:260px!important}
+
+
+/* ——— Off‑canvas (mobile) ——— */
+@media (max-width:1100px){.dashboard-container{grid-template-columns:240px 1fr}}
+@media (max-width:900px){
+.dashboard-container{grid-template-columns:1fr}
+.dashboard-sidebar{
+position:fixed; inset:0 auto 0 0; width:min(86vw,320px); height:100%;
+transform:translateX(-100%); transition:transform var(--anim); z-index:50
+}
+.dashboard-sidebar.open{transform:none}
+.sidebar-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.28); opacity:0; visibility:hidden; transition:opacity .25s ease; z-index:45}
+.sidebar-backdrop.show{opacity:1; visibility:visible}
+.dashboard-main{padding:16px}
+.dashboard-header{margin:-16px -16px 14px; padding:10px 16px}
+.header-search-bar{width:100%; min-width:0}
+.dashboard-grid-detailed{grid-template-columns:1fr}
+.summary-cards-grid{grid-template-columns:1fr}
+}
